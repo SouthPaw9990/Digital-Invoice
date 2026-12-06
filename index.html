@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Work Order</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Work Order">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#e9e9e9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e9e9e9;--fg:#111;--bt:#fff;--bf:#111;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#222;--fg:#eee;--bt:#444;--bf:#eee}}
+:root[data-theme="dark"]{--bg:#222;--fg:#eee;--bt:#444;--bf:#eee}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:none;text-size-adjust:none}
+#zw{width:820px;transform-origin:0 0}
+body{margin:0;padding:8px;box-sizing:border-box;background:var(--bg);color:var(--fg);font-family:Arial,sans-serif}
+.bar{margin:0 0 8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:15px}
+.bar button{background:var(--bt);color:var(--bf);border:1px solid #888;border-radius:6px;padding:9px 12px;font-size:15px}
+#warn{color:#c0392b;font-size:13px;margin:0 auto 8px}
+.form{position:relative;container-type:inline-size;background:#fff;color:#000;width:820px;margin:0 auto 14px;border:2px solid #000;font-family:"Arial Narrow",Arial,sans-serif;font-size:11px}
+.hd{display:grid;grid-template-columns:38% 24% 38%;border-bottom:2px solid #000}
+.hd>div{border-right:1px solid #000}.hd>div:last-child{border:0}
+.l1{display:flex;align-items:center;gap:8px;padding:2px 4px}
+.logo{font:italic 900 40px/1 Arial Black,Arial,sans-serif;position:relative;letter-spacing:-5px;padding-right:6px}
+.logo i{position:absolute;left:12px;top:-1px;font-size:13px;color:#fff;font-style:normal;letter-spacing:0}
+.vi{flex:1;font-size:8px;line-height:1.2;font-weight:bold}.vi div{display:flex;justify-content:space-between}.vi b{font-weight:normal}
+.big{font-size:12px;font-weight:900;text-align:center}
+.f{display:flex;align-items:center;border-bottom:1px solid #000;height:22px;font-size:9px;font-weight:bold;padding-left:3px;white-space:nowrap}
+.f:last-child{border:0}
+.hd input{border:0;background:transparent;font:13px Arial;width:100%;min-width:0;outline:none;padding:0 3px;height:100%}
+.rt1{display:grid;grid-template-columns:1fr 34%;border-bottom:1px solid #000;height:22px;align-items:center;font-size:9px;font-weight:bold}
+.rt1 span{text-align:center}.rt1 input{border-left:1px solid #000;font-weight:bold;font-size:11px}
+.wo{border-bottom:1px solid #000;font-size:9px;font-weight:bold;padding:1px 4px;display:flex;gap:6px;width:38%;box-sizing:border-box;height:17px;align-items:center}
+.wo input{border:0;background:transparent;font:bold 10px Arial;outline:none;width:90px;padding:0}
+table{width:100%;table-layout:fixed;border-collapse:collapse}
+td,th{border:1px solid #000;padding:0;height:22px;overflow:hidden}
+th{font-size:9px;height:20px;font-weight:bold}
+th.n{border:0}
+td.gl{border-left:0;font-size:9px;text-align:center;width:4%}
+td.gl span{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.5px}
+.g{background:#d0cece}
+td.p{font-size:10.5px;line-height:1.05;padding:0 3px}
+td.tot{text-align:center;font-size:14px;font-weight:bold}
+td.dv{background:#767171;border-top-color:#767171;border-bottom-color:#767171}
+tr.gs td{border-top:2px solid #000}
+td input{width:100%;height:21px;border:0;background:transparent;font:13px Arial;padding:0 3px;box-sizing:border-box;outline:none}
+td input:focus{background:rgba(255,235,59,.3)}
+td.q input{text-align:center}
+.mp{font-size:10.5px}
+.note{position:absolute;z-index:5;max-width:92%;border:.5cqw solid #000;border-radius:6cqw;padding:.8cqw 4cqw;font-family:"Bradley Hand","Segoe Print","Comic Sans MS",cursive}
+.nt{display:block;font-size:calc(var(--s)*1cqw);line-height:1.15;outline:none;min-width:8cqw;white-space:pre-wrap;color:#000}
+.nc{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);gap:4px;margin-top:3px;white-space:nowrap}
+.note:focus-within .nc{display:flex}
+.nc button{font:24px Arial;padding:8px 14px;border:1px solid #666;border-radius:6px;background:#eee;color:#000;touch-action:none}
+</style></head><body>
+<div class="bar"><button id="zo">− Zoom</button><button id="zi">+ Zoom</button><button id="zf">Fit</button><button id="add">+ Add page</button><button id="rem">− Remove last page</button><button id="addt">+ Add text</button><button id="clr">New day / clear</button></div>
+<div id="warn"></div>
+<div id="zx"><div id="zw"><div id="pages"></div></div></div>
+<script>
+const G=[["BIKES",1,["Kids - EZ Bikes","Kids - Single Brake","Kids - Dual Brake","BMX/Freestyle","Adult - Single Speed","Adult - Multispeed Bikes","Adult with Accessories","Minor Repair","Major Repair","Wheel Truing"]],
+["GRILLS",0,["Tabletop/Quick Assembly","Charcoal - 22\" and Under","Charcoal - 24\"and Up","Griddles/Smokers","Gas 3-4 Burner","Gas 5+ Burner","Wood/Pellet","Dual Fuel","Large Grills","Grill Repair"]],
+["GARDEN CENTER",1,["Patio Furniture 3 Piece","Patio Furniture 4 Piece","Patio Furniture 5 Piece","Patio Furniture7+ Piece","Wheelbarrow - Single Wheel","Wheelbarrow - Double Wheel"]],
+["BABY",0,["Stroller/High Chair","Walker/Swing/Bouncer","Car Seat","Recliner/Glider"]],
+["XMAS",1,["Christmas Tree ≤5'","Christmas Tree >5'","Christmas Décor/Inflatable"]],
+["FURNITURE",0,["Dining Chair/Bar Stool","Dining Table","Rocking Chair/Office Chair"]],
+["ELECTRIC",1,["Electric Bike","Electric Ride On < $100","Electric Ride On > $100"]],
+["MISC.",0,["","","","",""]]];
+const R=44,P=39,F=['b','m','t','y','q'];
+const td=()=>{const d=new Date();return (d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()};
+const blank=()=>({r:Array.from({length:R},()=>({b:'',m:'',t:'',y:'',q:'',u:0}))});
+const fresh=()=>({h:{date:td(),store:'',city:'',wo:'',name:'Ryan Brown'},pages:[blank()],misc:['','','','','']});
+let S;try{S=JSON.parse(localStorage.getItem('wo1'))}catch(e){}
+if(!S||!S.pages)S=fresh();
+S.notes=S.notes||[];
+const save=()=>{try{localStorage.setItem('wo1',JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const gen=q=>{const n=parseInt(q);if(!(n>0))return'';return[...Array(Math.floor(n/5)).fill('|||||'),'|'.repeat(n%5)].filter(Boolean).join(' ')};
+const nz=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+function cat(t){const s=t.toLowerCase().trim();if(!s)return-1;
+ for(let k=0;k<5;k++){const mk=S.misc[k].trim();if(mk&&(nz(mk)===nz(s)||nz(mk.split(/\s+/).map(x=>x[0]).join(''))===nz(s)))return P+k}
+ let m=s.match(/^([1-7])\s*(\/|$)/);if(m)return+m[1]-1;
+ if(/grill.*repair|repair.*grill/.test(s))return 19;
+ if(/dining.*chair|bar\s?stool/.test(s))return 33;
+ if(/dining.*table/.test(s))return 34;
+ if(/rocking|office/.test(s))return 35;
+ if(/>\s*5/.test(s))return 31;
+ if(/[≤<]\s*=?\s*5/.test(s))return 30;
+ if(/decor|inflat/.test(s))return 32;
+ if(/ride/.test(s))return /<|under/.test(s)?37:/>|over/.test(s)?38:-1;
+ if(/electric|e-?bike/.test(s))return 36;
+ if(/^w\.?\s?t\.?$|\btru(e|ing)\b/.test(s))return 9;
+ if(/minor/.test(s))return 7;if(/major/.test(s))return 8;
+ if(/barrow/.test(s))return /double|2/.test(s)?25:24;
+ if(/patio/.test(s))return /7/.test(s)?23:/5/.test(s)?22:/4/.test(s)?21:/3/.test(s)?20:-1;
+ if(/table|quick/.test(s))return 10;
+ if(/char/.test(s)||/^2[24]/.test(s))return /24/.test(s)?12:/22/.test(s)?11:-1;
+ if(/grid|smok/.test(s))return 13;
+ if(/gas/.test(s))return /5/.test(s)?15:/3|4/.test(s)?14:-1;
+ if(/wood|pellet/.test(s))return 16;if(/dual/.test(s))return 17;if(/large/.test(s))return 18;
+ if(/stroller|high\s?chair/.test(s))return 26;
+ if(/walker|swing|bounc/.test(s))return 27;
+ if(/car\s?seat/.test(s))return 28;
+ if(/recliner|glider/.test(s))return 29;
+ return-1}
+function page(p,pi){const n=S.pages.length,h=S.h;let r=0,rows='';
+ G.forEach(([g,gr,names])=>names.forEach((nm,i)=>{
+  rows+=`<tr class="${i?'':'gs'}">`+(i?'':`<td class="gl" rowspan="${names.length}"><span>${g}</span></td>`)+
+  (g==='MISC.'?`<td class="p"><input class="mp" data-k="${i}" value="${esc(S.misc[i])}"></td>`:`<td class="p ${gr?'g':''}">${esc(nm)}</td>`)+
+  `<td class="tot ${gr?'g':''}" data-r="${r}"></td><td class="dv"></td>`+
+  F.map(f=>`<td class="${f==='q'?'q':''}"><input data-p="${pi}" data-r="${r}" data-f="${f}" value="${esc(S.pages[pi].r[r][f])}"></td>`).join('')+'</tr>';r++}));
+ const w=pi?` <span style="font-weight:normal">(cont'd)</span>`:'';
+ return `<div class="form"><div class="hd">
+ <div><div class="l1"><div class="logo">AS<i>★</i></div><div class="vi"><div class="big" style="text-align:left;font-size:11px">ALL STAR ASSEMBLY</div><div>VENDOR:<b>769971</b></div><div>PHONE:<b>734.377.1998</b></div><div>EMAIL:<b>AllStarAssembly00@gmail.com</b></div></div></div></div>
+ <div><div class="f">DATE:<input data-h="date" value="${esc(h.date)}"></div><div class="f">STORE #:<input data-h="store" value="${esc(h.store)}"></div><div class="f" style="height:auto;min-height:22px">CITY, STATE:<input data-h="city" value="${esc(h.city)}"></div></div>
+ <div><div class="rt1"><span>WORK ORDER:${w}</span><input data-h="wo" value="${esc(h.wo)}"></div><div style="font-size:9px;font-weight:bold;padding:2px 4px">Assembler Name:</div><div style="display:flex;align-items:center;height:26px"><input data-h="name" style="text-align:center;font-size:15px" value="${esc(h.name)}">${n>1?`<span style="font-size:13px;white-space:nowrap;padding-right:4px">(${pi+1} of ${n})</span>`:''}</div></div></div>
+ <div class="wo">WO #:<input data-h="wo" value="${esc(h.wo)}">${pi?"<span style=\"font-weight:normal\">(cont'd)</span>":''}</div>
+ <table><colgroup><col style="width:4%"><col style="width:19%"><col style="width:5%"><col style="width:2.5%"><col style="width:17%"><col style="width:16%"><col style="width:8%"><col style="width:20%"><col style="width:8.5%"></colgroup>
+ <tr><th class="n"></th><th style="text-align:left;padding-left:4px">PRODUCT LIST</th><th>TOTAL</th><th class="dv"></th><th>BRAND</th><th>MODEL</th><th>TIER/SIZE</th><th>TALLY</th><th>QTY</th></tr>${rows}</table>${S.notes.map((n,i)=>n.p===pi?`<div class="note" style="left:${n.x}%;top:${n.y}%;--s:${n.s}"><span class="nt" contenteditable="true" data-n="${i}">${esc(n.t)}</span><span class="nc"><button class="nb nh" data-a="m">✥</button><button class="nb" data-a="-">A−</button><button class="nb" data-a="+">A+</button><button class="nb" data-a="x">✕</button></span></div>`:'').join('')}</div>`}
+const cv=document.createElement('canvas').getContext('2d');
+function fit(el){el.style.fontSize='';const cs=getComputedStyle(el),base=parseFloat(cs.fontSize),w=el.clientWidth-8;if(!w||!el.value)return;let s=base;
+ while(s>6){cv.font=`${cs.fontWeight} ${s}px ${cs.fontFamily}`;if(cv.measureText(el.value).width<=w)break;s-=.5}
+ if(s<base)el.style.fontSize=s+'px'}
+const fitAll=()=>document.querySelectorAll('.form input').forEach(fit);
+function render(){document.getElementById('pages').innerHTML=S.pages.map(page).join('');upd();fitAll()}
+function wrap(el){const d=el.dataset,p=+d.p,f=d.f,r0=+d.r,foc=document.activeElement===el,rows=S.pages[p].r;
+ const q=i=>document.querySelector(`[data-p="${p}"][data-r="${i}"][data-f="${f}"]`);let i=r0,first=-1;
+ while(i<R){const e=q(i),v=rows[i][f];e.style.fontSize='';const cs=getComputedStyle(e),w=e.clientWidth-8;cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  if(!w||cv.measureText(v).width<=w||i===R-1)break;
+  let n=v.length;while(n>1&&cv.measureText(v.slice(0,n)).width>w)n--;
+  let c=v[n]===' '?n:v.lastIndexOf(' ',n-1);if(c<=0)c=n;
+  const tail=v.slice(c).trim();rows[i][f]=v.slice(0,c).trimEnd();e.value=rows[i][f];
+  const nx=rows[i+1][f];rows[i+1][f]=tail+(nx?' '+nx:'');q(i+1).value=rows[i+1][f];
+  if(first<0)first=tail.length;i++}
+ if(first>=0&&foc){const n=q(r0+1);n.focus();n.setSelectionRange(first,first)}}
+window.addEventListener('resize',fitAll);
+function upd(){const T=Array(R).fill(0),w=[];
+ S.pages.forEach((p,pi)=>p.r.forEach((x,ri)=>{const q=parseInt(x.q);if(!(q>0))return;const c=cat(x.t);if(c<0)w.push(`Page ${pi+1}, row ${ri+1}: "${x.t||'(no Tier/Size)'}" doesn't match a category`);else T[c]+=q}));
+ const L=S.pages.length-1;
+ document.querySelectorAll('.tot').forEach(el=>{const pi=[...document.querySelectorAll('.form')].indexOf(el.closest('.form'));el.textContent=pi===L&&T[+el.dataset.r]?T[+el.dataset.r]:''});
+ document.getElementById('warn').textContent=w.join(' · ')}
+const pg=document.getElementById('pages');
+pg.addEventListener('input',e=>{const el=e.target,d=el.dataset;
+ if(d.h){S.h[d.h]=el.value;document.querySelectorAll(`[data-h="${d.h}"]`).forEach(x=>{if(x!==el)x.value=el.value})}
+ else if(d.k!==undefined){S.misc[+d.k]=el.value;document.querySelectorAll(`[data-k="${d.k}"]`).forEach(x=>{if(x!==el)x.value=el.value})}
+ else if(d.f){const row=S.pages[+d.p].r[+d.r];row[d.f]=el.value;
+  if(d.f==='q'&&!row.u){row.y=gen(el.value);pg.querySelector(`[data-p="${d.p}"][data-r="${d.r}"][data-f="y"]`).value=row.y}
+  if(d.f==='y')row.u=el.value?1:0}
+ if(d.f==='b'||d.f==='m')wrap(el);save();upd();fitAll()});
+pg.addEventListener('focusout',e=>{const el=e.target,d=el.dataset;if(d.f!=='t')return;
+ let v=el.value.trim();
+ if(/^(<=|=<|<|≤)\s*5'?$/.test(v))v="≤5'";else if(/^(>|≥)\s*5'?$/.test(v))v=">5'";
+ if(v!==el.value){el.value=v;S.pages[+d.p].r[+d.r].t=v;save();upd()}});
+document.getElementById('add').onclick=()=>{S.pages.push(blank());save();render()};
+document.getElementById('rem').onclick=()=>{if(S.pages.length>1){S.pages.pop();S.notes=S.notes.filter(n=>n.p<S.pages.length);save();render()}};
+const clr=document.getElementById('clr');let armed=0;
+clr.onclick=()=>{if(!armed){armed=1;clr.textContent='Tap again to clear everything';setTimeout(()=>{armed=0;clr.textContent='New day / clear'},4000);return}
+ armed=0;clr.textContent='New day / clear';S.pages=[blank()];S.notes=[];S.h.date=td();S.h.wo='';save();render()};
+pg.addEventListener('input',e=>{const t=e.target;if(t.classList.contains('nt')){S.notes[+t.dataset.n].t=t.textContent;save()}});
+pg.addEventListener('click',e=>{const b=e.target.closest('.nb');if(!b||b.dataset.a==='m')return;const nb=b.closest('.note'),i=+nb.querySelector('.nt').dataset.n,n=S.notes[i],a=b.dataset.a;
+ if(a==='x'){S.notes.splice(i,1);save();render();return}
+ n.s=Math.max(2,Math.min(16,n.s+(a==='+'?1:-1)));nb.style.setProperty('--s',n.s);save()});
+pg.addEventListener('pointerdown',e=>{const h=e.target.closest('.nh');if(!h)return;e.preventDefault();const nb=h.closest('.note'),f=nb.closest('.form').getBoundingClientRect(),n=S.notes[+nb.querySelector('.nt').dataset.n],ox=e.clientX,oy=e.clientY,sx=n.x,sy=n.y;h.setPointerCapture(e.pointerId);
+ const mv=ev=>{n.x=Math.max(0,Math.min(90,sx+(ev.clientX-ox)/f.width*100));n.y=Math.max(0,Math.min(95,sy+(ev.clientY-oy)/f.height*100));nb.style.left=n.x+'%';nb.style.top=n.y+'%'};
+ const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);save()};
+ h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)});
+document.getElementById('addt').onclick=()=>{S.notes.push({p:S.pages.length-1,x:12,y:30,t:'Text',s:7});save();render();const t=[...document.querySelectorAll('.nt')].pop();t.focus();document.getSelection().selectAllChildren(t)};
+let Z=1;const zw=document.getElementById('zw'),zx=document.getElementById('zx');
+function setZ(z){Z=Math.max(.3,Math.min(2.5,z));zw.style.transform=`scale(${Z})`;zx.style.width=820*Z+'px';zx.style.height=zw.offsetHeight*Z+'px';fitAll()}
+new ResizeObserver(()=>{zx.style.height=zw.offsetHeight*Z+'px'}).observe(zw);
+const fitZ=()=>setZ(Math.min(1,(document.documentElement.clientWidth-16)/820));
+document.getElementById('zo').onclick=()=>setZ(Z*.85);
+document.getElementById('zi').onclick=()=>setZ(Z*1.18);
+document.getElementById('zf').onclick=fitZ;
+render();fitZ();
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script>
+</body></html>
