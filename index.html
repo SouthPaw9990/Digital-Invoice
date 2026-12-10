@@ -49,13 +49,13 @@ td input{width:100%;height:21px;border:0;background:transparent;font:13px Arial;
 td input:focus{background:rgba(255,235,59,.3)}
 td.q input{text-align:center}
 .mp{font-size:10.5px}
-.note{position:absolute;z-index:5;max-width:92%;border:.5cqw solid #000;border-radius:6cqw;padding:.8cqw 4cqw;font-family:"Bradley Hand","Segoe Print","Comic Sans MS",cursive}
+.note{position:absolute;z-index:5;max-width:92%;border:.5cqw solid #000;border-radius:6cqw;padding:.8cqw 4cqw;font-family:"Helvetica Neue",Arial,sans-serif;font-weight:bold}
 .nt{display:block;font-size:calc(var(--s)*1cqw);line-height:1.15;outline:none;min-width:8cqw;white-space:pre-wrap;color:#000}
 .nc{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);gap:4px;margin-top:3px;white-space:nowrap}
 .note:focus-within .nc{display:flex}
 .nc button{font:24px Arial;padding:8px 14px;border:1px solid #666;border-radius:6px;background:#eee;color:#000;touch-action:none}
 </style></head><body>
-<div class="bar"><button id="zo">− Zoom</button><button id="zi">+ Zoom</button><button id="zf">Fit</button><button id="add">+ Add page</button><button id="rem">− Remove last page</button><button id="addt">+ Add text</button><button id="clr">New day / clear</button></div>
+<div class="bar"><button id="zo">− Zoom</button><button id="zi">+ Zoom</button><button id="zf">Fit</button><button id="add">+ Add page</button><button id="rem">− Remove last page</button><button id="addt">+ Add text</button><button id="tb">+ Total bikes</button><button id="tr">+ Total repairs</button><button id="clr">New day / clear</button></div>
 <div id="warn"></div>
 <div id="zx"><div id="zw"><div id="pages"></div></div></div>
 <script>
@@ -139,7 +139,10 @@ function upd(){const T=Array(R).fill(0),w=[];
  S.pages.forEach((p,pi)=>p.r.forEach((x,ri)=>{const q=parseInt(x.q);if(!(q>0))return;const c=cat(x.t);if(c<0)w.push(`Page ${pi+1}, row ${ri+1}: "${x.t||'(no Tier/Size)'}" doesn't match a category`);else T[c]+=q}));
  const L=S.pages.length-1;
  document.querySelectorAll('.tot').forEach(el=>{const pi=[...document.querySelectorAll('.form')].indexOf(el.closest('.form'));el.textContent=pi===L&&T[+el.dataset.r]?T[+el.dataset.r]:''});
- document.getElementById('warn').textContent=w.join(' · ')}
+ document.getElementById('warn').textContent=w.join(' · ');
+ const sm=(a,b)=>{let s=0;for(let i=a;i<=b;i++)s+=T[i];return s},tb=sm(0,6)+T[36],tr=sm(7,9);let ch=0;
+ S.notes.forEach((n,i)=>{if(!n.k)return;const v=n.k==='b'?tb:tr,t=v+(n.k==='b'?(v===1?' Bike':' Bikes'):(v===1?' Repair':' Repairs'))+' Total';
+  if(n.t!==t){n.t=t;ch=1;const el=document.querySelector(`.nt[data-n="${i}"]`);if(el)el.textContent=t}});if(ch)save()}
 const pg=document.getElementById('pages');
 pg.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  if(d.h){S.h[d.h]=el.value;document.querySelectorAll(`[data-h="${d.h}"]`).forEach(x=>{if(x!==el)x.value=el.value})}
@@ -157,7 +160,7 @@ document.getElementById('rem').onclick=()=>{if(S.pages.length>1){S.pages.pop();S
 const clr=document.getElementById('clr');let armed=0;
 clr.onclick=()=>{if(!armed){armed=1;clr.textContent='Tap again to clear everything';setTimeout(()=>{armed=0;clr.textContent='New day / clear'},4000);return}
  armed=0;clr.textContent='New day / clear';S.pages=[blank()];S.notes=[];S.h.date=td();S.h.wo='';save();render()};
-pg.addEventListener('input',e=>{const t=e.target;if(t.classList.contains('nt')){S.notes[+t.dataset.n].t=t.textContent;save()}});
+pg.addEventListener('input',e=>{const t=e.target;if(t.classList.contains('nt')){const nn=S.notes[+t.dataset.n];nn.t=t.textContent;nn.k=null;save()}});
 pg.addEventListener('click',e=>{const b=e.target.closest('.nb');if(!b||b.dataset.a==='m')return;const nb=b.closest('.note'),i=+nb.querySelector('.nt').dataset.n,n=S.notes[i],a=b.dataset.a;
  if(a==='x'){S.notes.splice(i,1);save();render();return}
  n.s=Math.max(2,Math.min(16,n.s+(a==='+'?1:-1)));nb.style.setProperty('--s',n.s);save()});
@@ -173,6 +176,9 @@ const fitZ=()=>setZ(Math.min(1,(document.documentElement.clientWidth-16)/820));
 document.getElementById('zo').onclick=()=>setZ(Z*.85);
 document.getElementById('zi').onclick=()=>setZ(Z*1.18);
 document.getElementById('zf').onclick=fitZ;
+const addN=k=>{S.notes.push({p:S.pages.length-1,x:12,y:k==='b'?30:48,t:'',s:7,k});save();render()};
+document.getElementById('tb').onclick=()=>addN('b');
+document.getElementById('tr').onclick=()=>addN('r');
 render();fitZ();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script>
 </body></html>
