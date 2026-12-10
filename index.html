@@ -53,7 +53,7 @@ td.q input{text-align:center}
 .nt{display:block;font-size:calc(var(--s)*1cqw);line-height:1.15;outline:none;min-width:8cqw;white-space:pre-wrap;color:#000}
 .nc{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);gap:4px;margin-top:3px;white-space:nowrap}
 .note:focus-within .nc{display:flex}
-.nc button{font:24px Arial;padding:8px 14px;border:1px solid #666;border-radius:6px;background:#eee;color:#000;touch-action:none}
+.nc button{-webkit-user-select:none;user-select:none;font:24px Arial;padding:8px 14px;border:1px solid #666;border-radius:6px;background:#eee;color:#000;touch-action:none}
 </style></head><body>
 <div class="bar"><button id="zo">− Zoom</button><button id="zi">+ Zoom</button><button id="zf">Fit</button><button id="add">+ Add page</button><button id="rem">− Remove last page</button><button id="addt">+ Add text</button><button id="tb">+ Total bikes</button><button id="tr">+ Total repairs</button><button id="clr">New day / clear</button></div>
 <div id="warn"></div>
@@ -161,14 +161,14 @@ const clr=document.getElementById('clr');let armed=0;
 clr.onclick=()=>{if(!armed){armed=1;clr.textContent='Tap again to clear everything';setTimeout(()=>{armed=0;clr.textContent='New day / clear'},4000);return}
  armed=0;clr.textContent='New day / clear';S.pages=[blank()];S.notes=[];S.h.date=td();S.h.wo='';save();render()};
 pg.addEventListener('input',e=>{const t=e.target;if(t.classList.contains('nt')){const nn=S.notes[+t.dataset.n];nn.t=t.textContent;nn.k=null;save()}});
-pg.addEventListener('click',e=>{const b=e.target.closest('.nb');if(!b||b.dataset.a==='m')return;const nb=b.closest('.note'),i=+nb.querySelector('.nt').dataset.n,n=S.notes[i],a=b.dataset.a;
- if(a==='x'){S.notes.splice(i,1);save();render();return}
+pg.addEventListener('pointerdown',e=>{const b=e.target.closest('.nb');if(!b||b.dataset.a==='m')return;e.preventDefault();const nb=b.closest('.note'),i=+nb.querySelector('.nt').dataset.n,n=S.notes[i],a=b.dataset.a;
+ if(a==='x'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='\u2715'}},3000);return}S.notes.splice(i,1);save();render();return}
  n.s=Math.max(2,Math.min(16,n.s+(a==='+'?1:-1)));nb.style.setProperty('--s',n.s);save()});
 pg.addEventListener('pointerdown',e=>{const h=e.target.closest('.nh');if(!h)return;e.preventDefault();const nb=h.closest('.note'),f=nb.closest('.form').getBoundingClientRect(),n=S.notes[+nb.querySelector('.nt').dataset.n],ox=e.clientX,oy=e.clientY,sx=n.x,sy=n.y;h.setPointerCapture(e.pointerId);
  const mv=ev=>{n.x=Math.max(0,Math.min(90,sx+(ev.clientX-ox)/f.width*100));n.y=Math.max(0,Math.min(95,sy+(ev.clientY-oy)/f.height*100));nb.style.left=n.x+'%';nb.style.top=n.y+'%'};
  const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);save()};
  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)});
-document.getElementById('addt').onclick=()=>{S.notes.push({p:S.pages.length-1,x:12,y:30,t:'Text',s:7});save();render();const t=[...document.querySelectorAll('.nt')].pop();t.focus();document.getSelection().selectAllChildren(t)};
+document.getElementById('addt').onclick=()=>{S.notes.push({p:S.pages.length-1,x:60,y:75,t:'Text',s:5});save();render();const t=[...document.querySelectorAll('.nt')].pop();t.focus();document.getSelection().selectAllChildren(t)};
 let Z=1;const zw=document.getElementById('zw'),zx=document.getElementById('zx');
 function setZ(z){Z=Math.max(.3,Math.min(2.5,z));zw.style.transform=`scale(${Z})`;zx.style.width=820*Z+'px';zx.style.height=zw.offsetHeight*Z+'px';fitAll()}
 new ResizeObserver(()=>{zx.style.height=zw.offsetHeight*Z+'px'}).observe(zw);
@@ -176,7 +176,7 @@ const fitZ=()=>setZ(Math.min(1,(document.documentElement.clientWidth-16)/820));
 document.getElementById('zo').onclick=()=>setZ(Z*.85);
 document.getElementById('zi').onclick=()=>setZ(Z*1.18);
 document.getElementById('zf').onclick=fitZ;
-const addN=k=>{S.notes.push({p:S.pages.length-1,x:12,y:k==='b'?30:48,t:'',s:7,k});save();render()};
+const addN=k=>{S.notes.push({p:S.pages.length-1,x:50,y:k==='b'?82:90,t:'',s:5,k});save();render()};
 document.getElementById('tb').onclick=()=>addN('b');
 document.getElementById('tr').onclick=()=>addN('r');
 render();fitZ();
